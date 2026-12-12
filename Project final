@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AMC PLAYER</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{box-sizing:border-box}
+body{background:#141414;font-family:Arial;margin:0;color:white}
+header{background:black;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:26px;color:red}
+header button{padding:10px 20px;background:red;color:white;border:none;border-radius:20px;cursor:pointer;font-weight:bold}
+.hero{text-align:center;padding:25px 10px 5px}
+.hero h2{font-size:30px;margin:0}
+.hero p{color:#aaa}
+.searchBox{text-align:center;padding:10px}
+.searchBox input{padding:13px;width:85%;max-width:500px;border-radius:25px;border:none;font-size:16px;outline:none}
+.buttons{text-align:center;padding:10px}
+.buttons button{padding:9px 16px;margin:4px;background:#222;color:white;border:1px solid #555;border-radius:20px;cursor:pointer}
+.buttons button.active,.buttons button:hover{background:red;border-color:red}
+.container{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;padding:15px 20px 40px}
+.card{background:#222;width:170px;border-radius:12px;overflow:hidden;cursor:pointer}
+.card:hover{transform:scale(1.05)}
+.card img{width:100%;height:230px;object-fit:cover}
+.card h3{font-size:15px;margin:10px 8px 4px}
+.card p{font-size:12px;color:#bbb;margin:0 8px 12px}
+.badge{background:red;font-size:11px;padding:3px 8px;border-radius:10px;display:inline-block;margin:8px 0 0 8px}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);justify-content:center;align-items:center;z-index:100;padding:15px}
+.modal-box{background:white;color:black;width:100%;max-width:380px;border-radius:15px;padding:25px;position:relative}
+.modal-box h2{text-align:center;margin-top:0}
+.modal-box input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:10px;font-size:15px}
+.modal-box button{width:100%;padding:12px;background:red;color:white;border:none;border-radius:10px;font-size:16px;cursor:pointer;margin-top:10px}
+.close{position:absolute;right:15px;top:10px;font-size:22px;cursor:pointer}
+.link{color:blue;cursor:pointer;font-size:14px}
+.video-box{background:#000;width:100%;max-width:700px;border-radius:15px;padding:15px;position:relative;color:white}
+.video-box video{width:100%;border-radius:10px}
+footer{text-align:center;color:#777;padding:20px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>AMC PLAYER</h1>
+<button onclick="openLogin()">LOGIN</button>
+</header>
+
+<div class="hero">
+<h2>Movies, Dramas, Songs & Cartoons</h2>
+<p>Sab kuch ek hi jagah - Free me dekho</p>
+</div>
+
+<div class="searchBox">
+<input type="text" id="searchBox" placeholder="Search Movie / Drama / Song..." onkeyup="searchNow()">
+</div>
+
+<div class="buttons">
+<button class="active" onclick="filterBy('all',this)">ALL</button>
+<button onclick="filterBy('hollywood',this)">HOLLYWOOD</button>
+<button onclick="filterBy('bollywood',this)">BOLLYWOOD</button>
+<button onclick="filterBy('pakdrama',this)">PAK DRAMAS</button>
+<button onclick="filterBy('indiandrama',this)">INDIAN DRAMAS</button>
+<button onclick="filterBy('paksong',this)">PAK SONGS</button>
+<button onclick="filterBy('indiansong',this)">INDIAN SONGS</button>
+<button onclick="filterBy('cartoon',this)">CARTOON</button>
+<button onclick="filterBy('show',this)">SHOWS</button>
+</div>
+
+<div class="container" id="box"></div>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+<div class="modal-box">
+<span class="close" onclick="closeLogin()">x</span>
+<h2 id="formTitle">Login</h2>
+<div id="signupFields" style="display:none">
+<input type="text" id="regName" placeholder="Full Name">
+</div>
+<input type="email" id="loginEmail" placeholder="Email">
+<input type="password" id="loginPass" placeholder="Password">
+<button onclick="doLogin()">Login Karo</button>
+<p style="text-align:center;font-size:14px">Account nahi hai? <span class="link" onclick="toggleForm()">Signup Karo</span></p>
+<p id="loginMsg" style="text-align:center;color:green"></p>
+</div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="modal" id="videoModal">
+<div class="video-box">
+<span class="close" onclick="closeVideo()" style="color:white">x</span>
+<h3 id="videoTitle"></h3>
+<video id="player" controls autoplay>
+<source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+</video>
+<p id="videoDesc" style="color:#ccc;font-size:14px"></p>
+</div>
+</div>
+
+<footer>AMC PLAYER - Made For Entertainment</footer>
+
+<script>
+let data=[
+{title:"Avengers Endgame",cat:"hollywood",type:"MOVIE 2024",img:"https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400",desc:"Action Hollywood Movie"},
+{title:"Spider Man",cat:"hollywood",type:"MOVIE 2024",img:"https://images.unsplash.com/photo-1635805737707-575885ab0820?w=400",desc:"Superhero Action Movie"},
+{title:"Batman Dark Knight",cat:"hollywood",type:"ACTION MOVIE",img:"https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=400",desc:"Action Fighting Movie"},
+{title:"John Wick 4",cat:"hollywood",type:"ACTION MOVIE",img:"https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=400",desc:"Fighting Action Movie"},
+{title:"Fast & Furious",cat:"hollywood",type:"ACTION MOVIE",img:"https://images.unsplash.com/photo-1502877338535-766e1452684a?w=400",desc:"Car Racing Action Movie"},
+{title:"Pathan",cat:"bollywood",type:"MOVIE 2025",img:"https://images.unsplash.com/photo-1485846234645-a62644f84728?w=400",desc:"Bollywood Action Movie"},
+{title:"Jawan",cat:"bollywood",type:"MOVIE 2025",img:"https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400",desc:"Bollywood Blockbuster"},
+{title:"Animal",cat:"bollywood",type:"MOVIE 2025",img:"https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=400",desc:"Bollywood Drama Action"},
+{title:"Kabhi Main Kabhi Tum",cat:"pakdrama",type:"NEW DRAMA",img:"https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?w=400",desc:"Pakistani Famous Drama"},
+{title:"Jaan Nisar",cat:"pakdrama",type:"NEW DRAMA",img:"https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=400",desc:"Love Story Drama"},
+{title:"Noor Jahan",cat:"pakdrama",type:"NEW DRAMA",img:"https://images.unsplash.com/photo-1519741497674-611481863552?w=400",desc:"Family Drama"},
+{title:"Mere Humsafar",cat:"pakdrama",type:"NEW DRAMA",img:"https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=400",desc:"Romantic Drama"},
+{title:"Anupama",cat:"indiandrama",type:"NEW DRAMA",img:"https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=400",desc:"Indian Family Drama"},
+{title:"Yeh Rishta Kya Kehlata Hai",cat:"indiandrama",type:"NEW DRAMA",img:"https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=400",desc:"Indian Drama"},
+{title:"Bigg Boss",cat:"indiandrama",type:"REALITY SHOW",img:"https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?w=400",desc:"Reality Show"},
+{title:"Kapil Sharma Show",cat:"show",type:"COMEDY SHOW",img:"https://images.unsplash.com/photo-1527224538124-14a7c9f5c6e3?w=400",desc:"Comedy Show"},
+{title:"Jeeto Pakistan",cat:"show",type:"GAME SHOW",img:"https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400",desc:"Game Show"},
+{title:"Hasna Mana Hai",cat:"show",type:"COMEDY SHOW",img:"https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=400",desc:"Pakistani Comedy Show"},
+{title:"Atif Aslam Song",cat:"paksong",type:"SONG 2K25",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400",desc:"Pakistani Hit Song"},
+{title:"Rahat Fateh Song",cat:"paksong",type:"SONG 2K25",img:"https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400",desc:"Qawwali Song"},
+{title:"Arijit Singh Song",cat:"indiansong",type:"SONG 2K25",img:"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400",desc:"Indian Romantic Song"},
+{title:"Honey Singh Song",cat:"indiansong",type:"SONG 2K25",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400",desc:"Indian Rap Song"},
+{title:"Tom & Jerry",cat:"cartoon",type:"NEW CARTOON",img:"https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=400",desc:"Funny Cartoon"},
+{title:"Motu Patlu",cat:"cartoon",type:"NEW CARTOON",img:"https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=400",desc:"Kids Cartoon"},
+{title:"Doraemon",cat:"cartoon",type:"NEW CARTOON",img:"https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=400",desc:"Kids Cartoon"},
+{title:"Ben 10",cat:"cartoon",type:"NEW CARTOON",img:"https://images.unsplash.com/photo-1608889175123-8ee362201f81?w=400",desc:"Action Cartoon"}
+];
+
+let box=document.getElementById('box');
+let currentCat='all';
+let isSignup=false;
+
+function showCards(list){
+box.innerHTML=list.map(m=>`
+<div class="card" onclick="playVideo('${m.title}','${m.desc}')">
+<img src="${m.img}">
+<h3>${m.title}</h3>
+<p>${m.type}</p>
+</div>`).join('');
+if(list.length===0){box.innerHTML="<h3>Kuch nahi mila!</h3>"}
+}
+
+function filterBy(cat,btn){
+currentCat=cat;
+document.querySelectorAll('.buttons button').forEach(b=>b.classList.remove('active'));
+if(btn) btn.classList.add('active');
+if(cat==='all'){showCards(data)}else{showCards(data.filter(m=>m.cat===cat))}
+}
+
+function searchNow(){
+let w=document.getElementById('searchBox').value.toLowerCase();
+let f=data.filter(m=>m.title.toLowerCase().includes(w));
+if(currentCat!=='all'){f=f.filter(m=>m.cat===currentCat)}
+showCards(f);
+}
+
+function openLogin(){document.getElementById('loginModal').style.display='flex'}
+function closeLogin(){document.getElementById('loginModal').style.display='none'}
+function toggleForm(){
+isSignup=!isSignup;
+document.getElementById('formTitle').innerText=isSignup?'Signup':'Login';
+document.getElementById('signupFields').style.display=isSignup?'block':'none';
+}
+function doLogin(){
+let email=document.getElementById('loginEmail').value;
+let pass=document.getElementById('loginPass').value;
+if(email===""||pass===""){alert("Email aur Password likho!");return}
+document.getElementById('loginMsg').innerText=isSignup?"Signup Ho Gaya! Welcome":"Login Ho Gaya! Welcome";
+setTimeout(closeLogin,1000);
+}
+
+function playVideo(title,desc){
+document.getElementById('videoTitle').innerText=title;
+document.getElementById('videoDesc').innerText=desc;
+document.getElementById('videoModal').style.display='flex';
+document.getElementById('player').play();
+}
+function closeVideo(){
+document.getElementById('videoModal').style.display='none';
+document.getElementById('player').pause();
+}
+showCards(data);
+</script>
+</body>
+</html>
